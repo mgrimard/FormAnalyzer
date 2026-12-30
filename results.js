@@ -5,6 +5,21 @@ function el(tag, className, text) {
     return node;
 }
 
+function renderError(errorMessage) {
+    const container = document.getElementById("error-container");
+    const alert = el("div", "alert error");
+    
+    const title = el("div", "alert-title");
+    title.textContent = "Error";
+    alert.appendChild(title);
+    
+    const message = el("div", "alert-message");
+    message.textContent = errorMessage;
+    alert.appendChild(message);
+    
+    container.appendChild(alert);
+}
+
 function renderList(label, items) {
     const section = el("div", "section");
     section.appendChild(el("div", "section-label", label));
@@ -80,28 +95,40 @@ function renderCard(q, titleById, number) {
 }
 
 async function render() {
-    const { formData: form } = await chrome.storage.local.get("formData");
-    const status = document.getElementById("status");
-    const container = document.getElementById("questions");
+    try {
+        const { formData: form, error } = await chrome.storage.local.get(["formData", "error"]);
+        const status = document.getElementById("status");
+        const container = document.getElementById("questions");
 
-    if (!form) {
-        status.textContent = "No form data found. Open the popup on a Forms page first.";
-        return;
+        if (error) {
+            renderError(error);
+            status.textContent = "Failed to analyze form";
+            return;
+        }
+
+        if (!form) {
+            status.textContent = "No form data found. Click the Forms Analyzer icon on a Microsoft Forms page.";
+            return;
+        }
+
+        const formId = form.trackingId || "";
+        status.textContent = `${form.title || "Form"}${formId ? ` (${formId})` : ""} · ${(form.questions || []).length} questions`;
+
+        const titleById = new Map(
+            (form.questions || []).map(q => [q.id, q.formsProRTQuestionTitle || q.title || ""])
+        );
+
+        [...(form.questions || [])]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .forEach((q, i) => container.appendChild(renderCard(q, titleById, i + 1)));
+    } catch (e) {
+        const errorMsg = e.message || "Failed to load form data";
+        renderError(errorMsg);
+        document.getElementById("status").textContent = "Error loading form";
     }
-
-    const formId = form.trackingId || "";
-    status.textContent = `${form.title || "Form"}${formId ? ` (${formId})` : ""} · ${(form.questions || []).length} questions`;
-
-    const titleById = new Map(
-        (form.questions || []).map(q => [q.id, q.formsProRTQuestionTitle || q.title || ""])
-    );
-
-    [...(form.questions || [])]
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-    .forEach((q, i) => container.appendChild(renderCard(q, titleById, i + 1)));
-
 }
 
 render().catch(e => {
-    document.getElementById("status").textContent = "Error: " + e.message;
+    renderError(e.message || "An unexpected error occurred");
+    document.getElementById("status").textContent = "Error";
 });
