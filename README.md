@@ -30,11 +30,11 @@ Alternatively, clone the repository and load the repository folder unpacked. To 
 
 ### Creating a GitHub Release Package
 
-After merging the release workflow and the desired extension changes, push a new version tag to create a GitHub Release with a `FormAnalyzer.zip` asset:
+After merging the release workflow and the desired extension changes, push a new version tag matching the manifest version to create a GitHub Release with a `FormAnalyzer.zip` asset:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 Use a new tag for each release.
@@ -159,6 +159,10 @@ This extension requests the following permissions:
 | `storage` | Store form data in extension session storage |
 | `https://forms.cloud.microsoft/*` | Host permission to analyze forms on Microsoft Forms domains |
 
+## Support
+
+Contact: micheal@michealgrimard.dev
+
 ## License
 
 MIT License - See [LICENSE](LICENSE) file for details
@@ -166,6 +170,9 @@ MIT License - See [LICENSE](LICENSE) file for details
 Copyright © 2026 mgrimard
 
 ## Version History
+
+### v1.0.1
+- Restore the support contact in the README.
 
 ### v1.0.0
 - Extract form questions, display branching, and generate Power Automate expressions.

@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Microsoft Form Analyzer",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Analyze Microsoft Forms and display question mappings for easy use in Power Automate.",
     "short_name": "Form Analyzer",
     "permissions": ["activeTab", "scripting", "storage"],
