@@ -96,7 +96,7 @@ function renderCard(q, titleById, number) {
 
 async function render() {
     try {
-        const { formData: form, error } = await chrome.storage.local.get(["formData", "error"]);
+        const { formData: form, error } = await chrome.storage.session.get(["formData", "error"]);
         const status = document.getElementById("status");
         const container = document.getElementById("questions");
 

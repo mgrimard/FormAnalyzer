@@ -1,11 +1,11 @@
 async function safeSetStorage(data) {
     try {
-        await chrome.storage.local.set(data);
+        await chrome.storage.session.set(data);
     } catch (e) {
         console.error("Storage error:", e);
         
         const errorMsg = e.message.includes("QUOTA_BYTES")
-            ? "Storage quota exceeded. Try clearing your browser cache."
+            ? "Session storage quota exceeded. Reload the extension and try again."
             : "Failed to save form data: " + e.message;
         
         throw new Error(errorMsg);
@@ -30,6 +30,9 @@ chrome.action.onClicked.addListener(async (tab) => {
             throw new Error("Open a Microsoft Forms page first.");
 
         const response = await fetch(formUrl, { credentials: "include" });
+        if (!response.ok)
+            throw new Error(`Forms request failed (HTTP ${response.status}).`);
+
         const form = await response.json();
 
         await safeSetStorage({ formData: form, error: null });
@@ -39,7 +42,7 @@ chrome.action.onClicked.addListener(async (tab) => {
         console.error("Forms Analyzer:", e);
         
         try {
-            await chrome.storage.local.set({ error: errorMessage });
+            await chrome.storage.session.set({ error: errorMessage });
         } catch (storageError) {
             console.error("Failed to store error:", storageError);
         }
