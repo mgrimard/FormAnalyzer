@@ -1,52 +1,45 @@
 # Microsoft Form Analyzer
 
-A Chrome extension that extracts Microsoft Forms question metadata and automatically generates Power Automate expressions for seamless form response handling.
+A browser extension that extracts Microsoft Forms question metadata and generates Power Automate expressions.
 
 ## Features
 
-- **Quick Form Analysis**: One-click extraction of all form questions and metadata
-- **Power Automate Integration**: Auto-generated expressions for use in Power Automate flows
-- **Question Metadata**: Complete question details including:
+- **Form analysis**: Extracts form questions and metadata
+- **Power Automate expressions**: Generates expressions for use in flows
+- **Question metadata**: Displays available details including:
   - Question type (text, choice, rating, date, file upload)
   - Required/optional indicators
   - Question IDs for Power Automate references
   - Input format details (single-line, multiline, number, etc.)
   - Multiple choice options
   - Branching logic visualization
-- **Copy-to-Clipboard**: One-click copy of Power Automate expressions
-- **Multiple Choice Support**: Handles single-choice, multiple-choice, and other question types
+- **Copy to clipboard**: Copies Power Automate expressions
 
-## 🚀 Installation
+## Installation
+
+Session storage requires Chrome 102 or later, or a Chromium-based browser with equivalent support.
 
 ### For Private Deployment
 
-1. **Clone or download this repository**
-   ```bash
-   git clone https://github.com/mgrimard/FormAnalyzer.git
-   cd FormAnalyzer
-   ```
+1. Download `FormAnalyzer.zip` from [GitHub Releases](https://github.com/mgrimard/FormAnalyzer/releases) and extract it to a folder you will keep. For a private repository, you need access to download the release.
+2. Open `edge://extensions` in Edge or `chrome://extensions` in Chrome, then enable **Developer mode**.
+3. Select **Load unpacked** and choose the extracted folder containing `manifest.json`.
+4. Open the browser's Extensions menu and select or pin Forms Analyzer.
 
-2. **Open Chrome Extensions page**
-   - Go to `chrome://extensions/`
-   - Enable **Developer mode** (toggle in top-right corner)
+Alternatively, clone the repository and load the repository folder unpacked. To update an unpacked installation, replace its files with the new release and select **Reload** on the extensions page.
 
-3. **Load the extension**
-   - Click **Load unpacked**
-   - Select the `FormAnalyzer` folder
-   - The extension will appear in your Chrome toolbar
+### Creating a GitHub Release Package
 
-4. **Verify installation**
-   - You should see the "Forms Analyzer" icon in your Chrome toolbar
-   - Icon appears when you're on a Microsoft Forms page
+After merging the release workflow and the desired extension changes, push a new version tag to create a GitHub Release with a `FormAnalyzer.zip` asset:
 
-### For Enterprise Distribution
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
 
-For deploying to multiple users, you can:
-- Use **Chrome Enterprise** admin console to deploy via organization policies
-- Create a `.crx` file using Chrome's built-in tools
-- Distribute via your organization's app distribution platform
+Use a new tag for each release.
 
-## 📖 Usage
+## Usage
 
 ### Basic Workflow
 
@@ -56,10 +49,10 @@ For deploying to multiple users, you can:
 
 2. **Click the Forms Analyzer icon** in your Chrome toolbar
    - The extension analyzes the form
-   - A new tab opens showing all form questions and metadata
+   - A new tab opens showing the extracted questions and metadata
 
 3. **Review the results**
-   - Each question is displayed with full metadata
+   - Each question is displayed with available metadata
    - See question types, required status, choices, and branching logic
 
 4. **Copy Power Automate expressions**
@@ -78,7 +71,7 @@ For deploying to multiple users, you can:
 - **Input Format** - Describes the input type (e.g., "Number", "Multiline text")
 - **Choices** - Lists all available options (for choice questions)
 - **Branching** - Shows conditional logic and next question targets
-- **Power Automate Expression** - Ready-to-use expression for your flow
+- **Power Automate Expression** - Expression for use in a flow
 
 #### Power Automate Expression Format
 
@@ -99,38 +92,23 @@ join(body('Get_response_details')?['<question-id>'], ', ')
 3. Paste it into a Power Automate action
 4. The expression will return the user's response to that question
 
-## 🔧 Technical Details
+## Technical Details
 
 ### How It Works
 
 1. **Detection**: When you click the extension icon, it searches recent network traffic for the Microsoft Forms API endpoint
 2. **Data Retrieval**: Fetches form metadata using the OData API with your current authentication
-3. **Storage**: Temporarily stores form data in Chrome's local storage
+3. **Storage**: Stores form data in the extension's session storage
 4. **Analysis**: Parses question structure, choices, and branching logic
 5. **Display**: Renders a formatted view with Power Automate expressions
 
 ### Security & Privacy
 
-- No data collection - Form data is stored only in your browser's local storage
-- Local processing - All analysis happens on your machine
-- Authentication-aware - Uses your existing Microsoft 365 session
-- Minimal permissions - Only requests access to Microsoft Forms URLs
-- No external calls - Does not send data to external servers
+- Form data is stored in memory and processed locally. Session storage is cleared when the browser restarts or the extension is disabled, reloaded, or updated.
+- Data saved by older versions in extension local storage is not automatically removed.
+- The extension fetches form metadata from Microsoft using the current authenticated session.
 
-### Browser Compatibility
-
-- **Chrome**: 90+
-- **Edge**: 90+ (Chromium-based)
-- Other Chromium browsers (Brave, Vivaldi, etc.)
-
-## ⚠️ Known Limitations
-
-- Works with forms at `forms.office.com` and embedded Microsoft Forms
-- Requires active Microsoft 365 authentication
-- Form API endpoint detection relies on network traffic analysis (may fail if network is throttled or if Microsoft changes API paths)
-- Cannot analyze forms you don't have view permission for
-
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### "Open a Microsoft Forms page first" error
 
@@ -147,9 +125,8 @@ join(body('Get_response_details')?['<question-id>'], ', ')
 **Problem**: The analyzer opened but shows "No form data found."
 
 **Solution**:
-1. Clear Chrome's cache for this extension: `Settings > Privacy > Clear browsing data > Cookies and other site data`
-2. Reload the form page
-3. Try the analyzer again
+1. Reload the form page.
+2. Click the extension icon again to analyze the form. Session data is cleared when the browser restarts or the extension is reloaded.
 
 ### Power Automate expression not working
 
@@ -160,7 +137,18 @@ join(body('Get_response_details')?['<question-id>'], ', ')
 2. Check that the question ID in the expression matches the form
 3. Ensure the form response exists and contains data for that question
 
-## 📝 Permissions
+## Tests
+
+With Node.js 20 or later installed, run the automated tests from the project directory:
+
+```bash
+node --test tests/*.test.js
+```
+
+The tests use mocked browser APIs; they do not replace testing the extension in Edge with a Microsoft Form.
+GitHub Actions also runs them on pull requests.
+
+## Permissions
 
 This extension requests the following permissions:
 
@@ -168,30 +156,19 @@ This extension requests the following permissions:
 |-----------|----------|
 | `activeTab` | Access the current browser tab (the Microsoft Forms page) |
 | `scripting` | Inject code to find the forms API endpoint from network traffic |
-| `storage` | Store form data temporarily in browser local storage |
+| `storage` | Store form data in extension session storage |
 | `https://forms.cloud.microsoft/*` | Host permission to analyze forms on Microsoft Forms domains |
 
-## 🤝 Support
-
-For issues, feature requests, or questions:
-- Open an issue on the GitHub repository
-- Contact: micheal@michealgrimard.dev
-
-## 📄 License
+## License
 
 MIT License - See [LICENSE](LICENSE) file for details
 
 Copyright © 2026 mgrimard
 
-## 🔄 Version History
+## Version History
 
-### v1.0.0 (Current)
-- Initial release
-- Form question extraction
-- Power Automate expression generation
-- Branching logic visualization
-- Copy-to-clipboard functionality
-
----
-
-**Ready to analyze your forms?** 🎯 Install the extension and start extracting form metadata for Power Automate!
+### v1.0.0
+- Extract form questions, display branching, and generate Power Automate expressions.
+- Store analysis data in session storage and report HTTP request errors.
+- Use a PNG extension icon and add a workflow to package GitHub Releases.
+- Run automated tests on pull requests.
