@@ -1,3 +1,17 @@
+async function safeSetStorage(data) {
+    try {
+        await chrome.storage.local.set(data);
+    } catch (e) {
+        console.error("Storage error:", e);
+        
+        const errorMsg = e.message.includes("QUOTA_BYTES")
+            ? "Storage quota exceeded. Try clearing your browser cache."
+            : "Failed to save form data: " + e.message;
+        
+        throw new Error(errorMsg);
+    }
+}
+
 chrome.action.onClicked.addListener(async (tab) => {
     try {
         const [injection] = await chrome.scripting.executeScript({
@@ -18,9 +32,18 @@ chrome.action.onClicked.addListener(async (tab) => {
         const response = await fetch(formUrl, { credentials: "include" });
         const form = await response.json();
 
-        await chrome.storage.local.set({ formData: form });
+        await safeSetStorage({ formData: form, error: null });
         await chrome.tabs.create({ url: chrome.runtime.getURL("results.html") });
     } catch (e) {
+        const errorMessage = e.message || String(e);
         console.error("Forms Analyzer:", e);
+        
+        try {
+            await chrome.storage.local.set({ error: errorMessage });
+        } catch (storageError) {
+            console.error("Failed to store error:", storageError);
+        }
+        
+        await chrome.tabs.create({ url: chrome.runtime.getURL("results.html") });
     }
 });

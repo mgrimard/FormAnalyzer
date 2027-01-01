@@ -3,15 +3,19 @@
     "name": "Microsoft Form Analyzer",
     "version": "1.0.0",
     "description": "Analyze Microsoft Forms and display question mappings for easy use in Power Automate.",
+    "short_name": "Form Analyzer",
     "permissions": ["activeTab", "scripting", "storage"],
     "host_permissions": ["https://forms.cloud.microsoft/*"],
     "background": {
       "service_worker": "background.js"
     },
     "action": {
-      "default_title": "Forms Analyzer"
+      "default_title": "Analyze this Microsoft Form"
+    },
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self';"
     },
     "icons": {
       "128": "icons/icon.svg"
     }
-  }
+}
